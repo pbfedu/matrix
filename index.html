@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ca" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <meta name="theme-color" content="#15803d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <title>Matrix - Aprenentatge de Matrius</title>
+  
+  <!-- Fonts: Fredoka & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6.5.1 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js per a Estadístiques Visuals -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- React & React DOM UMD -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Framer Motion -->
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+          },
+          colors: {
+            // Colors Matrix (Verd informàtic profund però amigable)
+            duoGreen: '#15803d',
+            duoGreenDark: '#166534',
+            duoBlue: '#1cb0f6',
+            duoBlueDark: '#1899d6',
+            duoOrange: '#ff9600',
+            duoOrangeDark: '#e08400',
+            duoPurple: '#ce82ff',
+            duoPurpleDark: '#b060e0',
+            duoRed: '#ff4b4b',
+            duoRedDark: '#ea2b2b',
+            duoYellow: '#ffc800',
+            duoYellowDark: '#e0b000',
+            duoEmerald: '#047857',
+            duoEmeraldDark: '#022c22',
+            duoBgSuccess: '#dcfce7',
+            duoTextSuccess: '#166534',
+            duoBgError: '#ffdfe0',
+            duoTextError: '#ea2b2b',
+          },
+          boxShadow: {
+            'duo-3d': '0 6px 0 0 rgba(0, 0, 0, 0.1)',
+            'btn-green': '0 6px 0 0 #166534',
+            'btn-blue': '0 6px 0 0 #1899d6',
+            'btn-orange': '0 6px 0 0 #e08400',
+            'btn-purple': '0 6px 0 0 #b060e0',
+            'btn-red': '0 6px 0 0 #ea2b2b',
+            'btn-yellow': '0 6px 0 0 #e0b000',
+            'btn-slate': '0 6px 0 0 #cbd5e1',
+            'btn-emerald': '0 6px 0 0 #022c22',
+            'duo-card': '0 4px 0 0 #e2e8f0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #ffffff;
+      color: #1E293B;
+      user-select: none;
+      overflow-x: hidden;
+      background-image: radial-gradient(#cbd5e1 2px, transparent 2px);
+      background-size: 24px 24px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    html.dark body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      background-image: radial-gradient(#1e293b 2px, transparent 2px);
+    }
+
+    .duo-pressable:active {
+      transform: translateY(6px) !important;
+      box-shadow: none !important;
+    }
+    
+    .duo-card-pressable:active {
+      transform: translateY(4px) !important;
+      box-shadow: none !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-12px, 8px) rotate(-1deg); }
+      30% { transform: translate(12px, -8px) rotate(1deg); }
+      45% { transform: translate(-8px, -6px) rotate(-0.5deg); }
+      60% { transform: translate(8px, 6px) rotate(0.5deg); }
+      75% { transform: translate(-4px, 2px); }
+    }
+    .screen-shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes flashRed {
+      0% { box-shadow: inset 0 0 0 0 rgba(255, 75, 75, 0); }
+      30% { box-shadow: inset 0 0 60px 15px rgba(255, 75, 75, 0.45); }
+      100% { box-shadow: inset 0 0 0 0 rgba(255, 75, 75, 0); }
+    }
+    .flash-red {
+      animation: flashRed 0.5s ease-out;
+    }
+
+    @keyframes flashGreen {
+      0% { box-shadow: inset 0 0 0 0 rgba(21, 128, 61, 0); }
+      30% { box-shadow: inset 0 0 60px 15px rgba(21, 128, 61, 0.45); }
+      100% { box-shadow: inset 0 0 0 0 rgba(21, 128, 61, 0); }
+    }
+    .flash-green {
+      animation: flashGreen 0.5s ease-out;
+    }
+
+    @keyframes floatDuo {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0px); }
+    }
+    .animate-float-duo {
+      animation: floatDuo 3s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    html.dark ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 5px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-duoGreen selection:text-white flex flex-col justify-between">
+  <div id="root" class="flex-1 flex flex-col"></div>
+
+  <footer class="w-full text-center text-xs font-bold text-slate-400 dark:text-slate-500 py-6 border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors">
+    Plataforma de Matrius - Inspirada en la gamificació educativa. Generador procedimental.
+  </footer>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const { motion, AnimatePresence } = window.Motion;
+
+    // --- UTILITIES ---
+    const shuffleArray = (array) => {
+      let shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    };
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    // --- GENERADOR RANDOM DE MATRIUS MATEMÀTIQUES ---
+    const generateMatrix = (type) => {
+      let rows, cols;
+      if (type === 'row') { rows = 1; cols = randInt(2, 4); }
+      else if (type === 'column') { rows = randInt(2, 4); cols = 1; }
+      else if (type === 'square' || type === 'identity' || type === 'symmetric' || type === 'diagonal') { rows = randInt(2, 4); cols = rows; }
+      else if (type === 'rectangular') {
+        rows = randInt(2, 4);
+        cols = randInt(2, 4);
+        if (rows === cols) cols = rows === 4 ? 3 : rows + 1;
+      }
+      else { rows = randInt(2, 3); cols = randInt(2, 3); }
+
+      let mat = Array(rows).fill(0).map(() => Array(cols).fill(0));
+
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          if (type === 'identity') {
+            mat[i][j] = i === j ? 1 : 0;
+          } else if (type === 'symmetric') {
+            if (i <= j) {
+              mat[i][j] = randInt(-9, 9);
+              mat[j][i] = mat[i][j];
+            }
+          } else if (type === 'diagonal') {
+            mat[i][j] = i === j ? randInt(1, 9) : 0;
+          } else if (type === 'null') {
+            mat[i][j] = 0;
+          } else {
+            mat[i][j] = randInt(-9, 9);
+          }
+        }
+      }
+      return { mat, rows, cols, type };
+    };
+
+    // --- DADES TEÒRIQUES ---
+    const THEORY_STEPS = [
+      {
+        title: "Què és una Matriu?",
+        text: "Una matriu és una taula rectangular de nombres, disposats en files i columnes. Cada nombre és un 'element' de la matriu.",
+        type: 'random'
+      },
+      {
+        title: "Dimensió d'una Matriu",
+        text: "La dimensió es defineix pel nombre de files (m) i columnes (n), i s'escriu com a 'm x n'. Per exemple, aquí veus una matriu rectangular generada a l'atzar.",
+        type: 'rectangular'
+      },
+      {
+        title: "Matriu Fila",
+        text: "Aquesta matriu només té una única fila (1 x n).",
+        type: 'row'
+      },
+      {
+        title: "Matriu Columna",
+        text: "Per contra, aquesta matriu només té una única columna (m x 1).",
+        type: 'column'
+      },
+      {
+        title: "Matriu Quadrada",
+        text: "Té exactament el mateix nombre de files que de columnes (m = n).",
+        type: 'square'
+      },
+      {
+        title: "Matriu Identitat",
+        text: "És una matriu quadrada molt especial: té 1s a la diagonal principal i 0s a tota la resta.",
+        type: 'identity'
+      },
+      {
+        title: "Matriu Simètrica",
+        text: "És una matriu quadrada on els elements són simètrics respecte a la diagonal principal. Fixa't en com es reflecteixen els nombres!",
+        type: 'symmetric'
+      },
+      {
+        title: "Matriu Nul·la",
+        text: "Una matriu on absolutament tots els seus elements són 0.",
+        type: 'null'
+      }
+    ];
+
+    // --- VISOR DE MATRIUS (ESTÈTICA MATEMÀTICA) ---
+    const MatrixViewer = ({ matData, customRender = null }) => {
+      if (!matData || (!matData.mat && !customRender)) return null;
+      
+      if (customRender) {
+          return (
+            <div className="flex flex-col items-center justify-center my-4">
+              <div className="inline-flex items-stretch font-display text-2xl sm:text-3xl text-slate-800 dark:text-white relative">
+                <div className="w-3 border-y-[4px] border-l-[4px] border-slate-800 dark:border-white rounded-l-[12px]"></div>
+                {customRender}
+                <div className="w-3 border-y-[4px] border-r-[4px] border-slate-800 dark:border-white rounded-r-[12px]"></div>
+              </div>
+            </div>
+          );
+      }
+
+      const { mat, cols, rows } = matData;
+      return (
+        <div className="flex flex-col items-center justify-center my-4">
+          <div className="inline-flex items-stretch font-display text-2xl sm:text-3xl text-slate-800 dark:text-white relative">
+            {/* Claudàtor esquerre */}
+            <div className="w-3 border-y-[4px] border-l-[4px] border-slate-800 dark:border-white rounded-l-[12px]"></div>
+            
+            {/* Graella de números */}
+            <div className="grid gap-x-6 gap-y-3 px-4 py-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+               {mat.map((row, i) => (
+                 row.map((val, j) => (
+                   <div key={`${i}-${j}`} className="text-center font-black min-w-[2ch] whitespace-nowrap flex items-center justify-center">
+                     {val}
+                   </div>
+                 ))
+               ))}
+            </div>
+            
+            {/* Claudàtor dret */}
+            <div className="w-3 border-y-[4px] border-r-[4px] border-slate-800 dark:border-white rounded-r-[12px]"></div>
+          </div>
+          {rows && cols && (
+             <div className="mt-4 text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+               {rows} x {cols}
+             </div>
+          )}
+        </div>
+      );
+    };
+
+    // --- SINTETITZADOR D'ÀUDIO ---
+    const playSound = (type) => {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          osc.frequency.setValueAtTime(1046.50, now + 0.24);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'cpr') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(350, now + 0.08);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'heartbeat') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(80, now);
+          osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+          gain.gain.setValueAtTime(0.4, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'heal') {
+          osc.type = 'triangle';
+          [350, 450, 550, 700, 900].forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          });
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } else if (type === 'lifeGain') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880.00, now + 0.1);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'gemGain') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(783.99, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.08);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'fanfare') {
+          osc.type = 'triangle';
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          });
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.start(now);
+          osc.stop(now + 0.65);
+        }
+      } catch (e) {
+        console.warn("Àudio no permès", e);
+      }
+    };
+
+    const triggerConfetti = () => {
+      if (window.confetti) {
+        window.confetti({
+          particleCount: 100,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#15803d', '#1cb0f6', '#ff9600', '#ce82ff', '#ffc800']
+        });
+      }
+    };
+
+    // --- PANTALLA DE RESULTATS ---
+    function ResultsView({ resultData, setCurrentView, xp, gems }) {
+      const { stars, moduleName, xpEarned } = resultData;
+
+      useEffect(() => {
+        playSound('fanfare');
+        setTimeout(() => triggerConfetti(), 300);
+      }, []);
+
+      return (
+        <div className="max-w-2xl mx-auto flex flex-col items-center justify-center space-y-8 py-12 text-center">
+          <h2 className="text-4xl sm:text-5xl font-display font-black text-duoYellow drop-shadow-md">
+            Lliçó Completada!
+          </h2>
+          <p className="text-xl font-bold text-slate-600 dark:text-slate-300">
+            Has dominat el mòdul: <span className="text-slate-800 dark:text-white">{moduleName}</span>
+          </p>
+
+          <div className="flex gap-4 items-center justify-center my-6">
+            <div className="bg-amber-100 dark:bg-amber-900/40 border-[3px] border-amber-300 dark:border-amber-700 rounded-[24px] p-6 w-32 flex flex-col items-center shadow-sm">
+              <i className="fa-solid fa-star text-4xl text-amber-500 mb-2"></i>
+              <span className="text-2xl font-black text-amber-700 dark:text-amber-300">+{stars}</span>
+            </div>
+            <div className="bg-blue-100 dark:bg-blue-900/40 border-[3px] border-blue-300 dark:border-blue-700 rounded-[24px] p-6 w-32 flex flex-col items-center shadow-sm">
+              <i className="fa-solid fa-bolt text-4xl text-blue-500 mb-2"></i>
+              <span className="text-2xl font-black text-blue-700 dark:text-blue-300">+{xpEarned}</span>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setCurrentView('path')}
+            className="w-full max-w-md bg-duoGreen border-x-2 border-t-2 border-b-[6px] border-black/10 text-white font-display font-black text-xl py-4 rounded-[24px] shadow-btn-green duo-pressable uppercase tracking-wider mt-8 hover:bg-duoGreenDark"
+          >
+            Continuar
+          </button>
+        </div>
+      );
+    }
+
+    // --- VISTA DE PERFIL I ESTADÍSTIQUES ---
+    function ProfileView({ xp, gems, streak, hearts, nodeProgress, setCurrentView, isDarkMode, toggleDarkMode }) {
+      const fileInputRef = useRef(null);
+
+      const handleExport = () => {
+        playSound('pop');
+        const data = {
+          hl_hearts: localStorage.getItem('hl_hearts'),
+          hl_xp: localStorage.getItem('hl_xp'),
+          hl_gems: localStorage.getItem('hl_gems'),
+          hl_streak: localStorage.getItem('hl_streak'),
+          hl_dark_mode: localStorage.getItem('hl_dark_mode'),
+          hl_inventory: localStorage.getItem('hl_inventory'),
+          hl_nodeProgress: localStorage.getItem('hl_nodeProgress')
+        };
+        const str = JSON.stringify(data);
+        const enc = btoa(unescape(encodeURIComponent(str))).split('').reverse().join('');
+        const blob = new Blob([enc], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'matrix_progress.txt';
+        a.click();
+      };
+
+      const handleImport = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const content = event.target.result;
+            let data;
+            try {
+               const dec = decodeURIComponent(escape(atob(content.split('').reverse().join(''))));
+               data = JSON.parse(dec);
+            } catch(e) {
+               data = JSON.parse(content);
+            }
+
+            if (data.hl_xp !== undefined) {
+               Object.keys(data).forEach(key => {
+                 if(data[key] !== null && data[key] !== undefined) {
+                    localStorage.setItem(key, data[key]);
+                 }
+               });
+               playSound('success');
+               alert("El teu progrés s'ha restaurat correctament! Es recarregarà l'aplicació.");
+               window.location.reload();
+            } else {
+               alert("Fitxer invàlid.");
+            }
+          } catch(err) {
+            alert("Error llegint el fitxer de progrés.");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      useEffect(() => {
+        let completed = 0;
+        const total = 3; // Tenim 3 nodes de joc
+        Object.values(nodeProgress).forEach(val => { if (val > 0) completed++; });
+        let pending = Math.max(0, total - completed);
+
+        const ctx = document.getElementById('statsChart');
+        let chartInstance = null;
+
+        if (ctx) {
+           chartInstance = new Chart(ctx, {
+             type: 'doughnut',
+             data: {
+               labels: ['Lliçons Completades', 'Lliçons Pendents'],
+               datasets: [{
+                 data: [completed, pending],
+                 backgroundColor: ['#15803d', isDarkMode ? '#334155' : '#e2e8f0'],
+                 borderWidth: 3,
+                 hoverOffset: 4
+               }]
+             },
+             options: { 
+               responsive: true, 
+               maintainAspectRatio: false,
+               plugins: {
+                 legend: { position: 'bottom', labels: { color: isDarkMode ? '#f8fafc' : '#1e293b', font: { family: 'Outfit', weight: 'bold' } } }
+               }
+             }
+           });
+        }
+        return () => {
+          if (chartInstance) chartInstance.destroy();
+        };
+      }, [nodeProgress, isDarkMode]);
+
+      return (
+        <div className="max-w-4xl mx-auto space-y-8 pb-10">
+          <div className="flex items-center justify-between">
+            <button onClick={() => setCurrentView('path')} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full font-bold text-2xl transition-colors">
+              <i className="fa-solid fa-arrow-left"></i>
+            </button>
+            <h2 className="text-3xl font-display font-black text-slate-800 dark:text-white">El Meu Perfil</h2>
+            <button onClick={toggleDarkMode} className="w-12 h-12 flex items-center justify-center text-amber-500 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full font-bold text-2xl transition-colors">
+              <i className={`fa-solid ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 rounded-[32px] p-6 sm:p-8 shadow-duo-card border-[3px] border-slate-200 dark:border-slate-800 space-y-6 transition-colors">
+              <div className="flex items-center gap-4 border-b-2 border-slate-100 dark:border-slate-800 pb-6">
+                <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-4xl text-slate-300 dark:text-slate-600 border-4 border-slate-200 dark:border-slate-700">
+                  <i className="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                  <h3 className="font-display font-black text-2xl text-slate-800 dark:text-white">Matemàtic</h3>
+                  <p className="text-slate-500 dark:text-slate-400 font-bold text-sm mt-1">Estudiant de Matrius</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-[20px] border-2 border-slate-200 dark:border-slate-700 flex flex-col">
+                  <i className="fa-solid fa-fire text-duoOrange text-2xl mb-2"></i>
+                  <span className="font-display font-black text-xl text-slate-800 dark:text-white">{streak} Dies</span>
+                  <span className="text-xs text-slate-400 font-bold">Ratxa d'estudi</span>
+                </div>
+                <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-[20px] border-2 border-slate-200 dark:border-slate-700 flex flex-col">
+                  <i className="fa-solid fa-bolt text-duoBlue text-2xl mb-2"></i>
+                  <span className="font-display font-black text-xl text-slate-800 dark:text-white">{xp} XP</span>
+                  <span className="text-xs text-slate-400 font-bold">Experiència total</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-[32px] p-6 sm:p-8 shadow-duo-card border-[3px] border-slate-200 dark:border-slate-800 space-y-4 transition-colors">
+              <h3 className="font-display font-black text-xl text-slate-800 dark:text-white border-b-2 border-slate-100 dark:border-slate-800 pb-4">Progrés Curricular</h3>
+              <div className="relative w-full h-[200px]">
+                <canvas id="statsChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 dark:bg-slate-900 rounded-[32px] p-6 sm:p-8 border-2 border-slate-200 dark:border-slate-800 space-y-4 transition-colors">
+            <div className="text-center pb-2">
+              <h3 className="font-display font-black text-lg text-slate-800 dark:text-white">Còpia de Seguretat i Dades</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1">Guarda el teu progrés per no perdre'l.</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+              <button onClick={handleExport} className="bg-white dark:bg-slate-800 text-duoBlueDark dark:text-duoBlue font-display font-black py-4 px-6 rounded-[20px] shadow-sm border-[3px] border-slate-200 dark:border-slate-700 border-b-[6px] duo-pressable flex items-center justify-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700">
+                <i className="fa-solid fa-download"></i>
+                Descarregar Progrés
+              </button>
+              <input type="file" accept=".txt,.json" ref={fileInputRef} onChange={handleImport} className="hidden" />
+              <button onClick={() => fileInputRef.current.click()} className="bg-white dark:bg-slate-800 text-duoEmeraldDark dark:text-duoEmerald font-display font-black py-4 px-6 rounded-[20px] shadow-sm border-[3px] border-slate-200 dark:border-slate-700 border-b-[6px] duo-pressable flex items-center justify-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700">
+                <i className="fa-solid fa-upload"></i>
+                Importar Progrés
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- MAPA RUTA DEL TEMPS (LES MATRIUS) ---
+    function PathMap({ nodeProgress, setCurrentView }) {
+      const nodes = [
+        { key: 'theory', name: 'Explicació: Les Matrius', icon: 'fa-book-open', color: 'bg-duoGreen', shadow: 'shadow-btn-green' },
+        { key: 'practice', name: 'Pràctica d\'Exercicis', icon: 'fa-dumbbell', color: 'bg-duoBlue', shadow: 'shadow-btn-blue' }
+      ];
+
+      return (
+        <div className="space-y-8 pb-16">
+          <div className="bg-duoGreen text-white p-8 rounded-[32px] shadow-duo-3d border-b-[8px] border-2 border-black/20 border-x-black/10 border-t-black/10 relative overflow-hidden">
+            <div className="relative z-10 max-w-xl space-y-3">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="bg-white/20 backdrop-blur-md px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest border border-white/30">
+                  Unitat 1
+                </span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-display font-black leading-tight drop-shadow-md">
+                Introducció a les Matrius
+              </h2>
+              <p className="text-white/90 text-base font-bold">
+                Aprèn què són les matrius, les seves dimensions i resol exercicis amb valors generats a l'atzar en temps real.
+              </p>
+            </div>
+            <i className="fa-solid fa-table-cells absolute -right-6 -bottom-10 text-[180px] opacity-15 pointer-events-none transform -rotate-12"></i>
+          </div>
+
+          <div className="relative py-8 flex flex-col items-center space-y-12 w-full max-w-md mx-auto">
+            
+            {/* Línia connectora */}
+            <div className="absolute top-8 bottom-24 left-1/2 w-8 bg-slate-200 dark:bg-slate-800 -translate-x-1/2 rounded-full z-0 border-x-[3px] border-slate-300 dark:border-slate-700 opacity-60"></div>
+
+            {nodes.map((node, index) => {
+              const stars = nodeProgress[`c1_${node.key}`] || 0;
+              const offsetClass = index % 2 === 0 ? '-translate-x-16 sm:-translate-x-24' : 'translate-x-16 sm:translate-x-24';
+              const isCompleted = stars > 0;
+              const activeColor = isCompleted ? 'bg-amber-400 shadow-btn-yellow border-amber-500 text-amber-900' : `${node.color} ${node.shadow} text-white border-black/20`;
+
+              return (
+                <div key={node.key} className={`relative flex flex-col items-center ${offsetClass} z-10`}>
+                  <button
+                    onClick={() => { playSound('pop'); setCurrentView(node.key); }}
+                    className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full ${activeColor} flex flex-col items-center justify-center text-3xl sm:text-4xl font-black transition-transform hover:scale-110 active:scale-95 border-b-[8px] border-2 relative group shadow-lg`}
+                  >
+                    <i className={`fa-solid ${isCompleted ? 'fa-check text-4xl' : node.icon}`}></i>
+                    {stars > 0 && (
+                      <div className="absolute -top-4 bg-white dark:bg-slate-800 text-amber-500 dark:text-amber-400 border-4 border-amber-400 text-sm px-3 py-1 rounded-full font-black flex items-center gap-1.5 shadow-md transform rotate-6 animate-float-duo">
+                        <i className="fa-solid fa-crown text-xs"></i>
+                        <span>{stars}</span>
+                      </div>
+                    )}
+                  </button>
+                  <div className="absolute -bottom-8 w-[180px] text-center">
+                    <span className="font-display font-black text-sm text-slate-500 dark:text-slate-400">
+                      {node.name}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Boss Node Final */}
+            <div className="relative flex flex-col items-center pt-16 z-10">
+              <button
+                onClick={() => { playSound('pop'); setCurrentView('extraKahoot'); }}
+                className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full ${nodeProgress['c1_extraKahoot'] > 0 ? 'bg-amber-400 shadow-btn-yellow border-amber-500' : 'bg-gradient-to-br from-amber-400 via-duoOrange to-duoRed shadow-btn-red border-amber-200'} text-white flex flex-col items-center justify-center text-5xl font-black transition-transform hover:scale-110 active:scale-95 border-b-[10px] border-4 relative group animate-float-duo`}
+              >
+                <i className={`fa-solid ${nodeProgress['c1_extraKahoot'] > 0 ? 'fa-check text-amber-900' : 'fa-trophy text-amber-100'} mb-1`}></i>
+                <span className="text-[11px] font-black uppercase tracking-wider bg-black/40 px-3 py-1 rounded-full border border-white/30">
+                  REPTES FINALS
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- COMPONENT BOTIGA (SHOP) SENSE ANUNCIS ---
+    function ShopView({ gems, setGems, hearts, setHearts, inventory, setInventory, setCurrentView }) {
+      useEffect(() => {
+        localStorage.setItem('hl_games_since_shop', '0');
+      }, []);
+      
+      const shopItems = [
+        {
+          id: 'hearts',
+          title: 'Poció de Vides (+2 ❤️)',
+          desc: 'Restaura immediatament 2 vides per continuar calculant sense interrupcions.',
+          price: 25,
+          icon: 'fa-heart-circle-plus',
+          color: 'bg-duoRed text-white',
+          btnColor: 'bg-duoRed shadow-btn-red hover:bg-duoRedDark',
+          disabled: hearts >= 5 || gems < 25,
+          disabledText: hearts >= 5 ? 'Vides al Màxim' : 'Gemes Insuficients',
+          onBuy: () => {
+            setGems(g => g - 25);
+            setHearts(h => Math.min(5, h + 2));
+            playSound('heal');
+          }
+        },
+        {
+          id: 'fiftyFifty',
+          title: 'Comodí 50/50',
+          desc: 'Descarta 2 opcions incorrectes en els exercicis de test.',
+          price: 30,
+          icon: 'fa-wand-magic-sparkles',
+          color: 'bg-duoYellow text-slate-900',
+          btnColor: 'bg-duoYellow shadow-btn-yellow hover:bg-duoYellowDark text-slate-900',
+          disabled: gems < 30,
+          disabledText: 'Gemes Insuficients',
+          ownedText: `Tens: ${inventory.fiftyFifty}`,
+          onBuy: () => {
+            setGems(g => g - 30);
+            setInventory(prev => ({ ...prev, fiftyFifty: prev.fiftyFifty + 1 }));
+            playSound('gemGain');
+          }
+        },
+        {
+          id: 'doubleXp',
+          title: 'Multiplicador 2x XP',
+          desc: 'Duplica l\'experiència (XP) en la pròxima lliçó completada.',
+          price: 35,
+          icon: 'fa-bolt-lightning',
+          color: 'bg-duoBlue text-white',
+          btnColor: 'bg-duoBlue shadow-btn-blue hover:bg-duoBlueDark',
+          disabled: inventory.doubleXp || gems < 35,
+          disabledText: inventory.doubleXp ? 'Ja Activat!' : 'Gemes Insuficients',
+          onBuy: () => {
+            setGems(g => g - 35);
+            setInventory(prev => ({ ...prev, doubleXp: true }));
+            playSound('gemGain');
+          }
+        },
+        {
+          id: 'shield',
+          title: 'Escut Matemàtic',
+          desc: 'Protegeix el teu cor. El primer error de càlcul no et restarà cap vida.',
+          price: 40,
+          icon: 'fa-shield-halved',
+          color: 'bg-duoPurple text-white',
+          btnColor: 'bg-duoPurple shadow-btn-purple hover:bg-duoPurpleDark',
+          disabled: gems < 40,
+          disabledText: 'Gemes Insuficients',
+          ownedText: `Tens: ${inventory.shield}`,
+          onBuy: () => {
+            setGems(g => g - 40);
+            setInventory(prev => ({ ...prev, shield: prev.shield + 1 }));
+            playSound('gemGain');
+          }
+        }
+      ];
+
+      return (
+        <div className="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-[32px] p-6 sm:p-10 shadow-duo-card border-[3px] border-slate-200 dark:border-slate-800 space-y-8 transition-colors">
+          <div className="flex items-center justify-between">
+            <button onClick={() => setCurrentView('path')} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full font-bold text-2xl transition-colors">
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+            <span className="bg-emerald-100 dark:bg-emerald-950/60 text-duoEmeraldDark dark:text-duoEmerald border-2 border-emerald-200 dark:border-emerald-800 text-sm font-black px-4 py-2 rounded-2xl shadow-sm flex items-center gap-2">
+              <i className="fa-solid fa-gem text-amber-400 text-lg"></i>
+              {gems} Gemes
+            </span>
+          </div>
+
+          <div className="text-center space-y-4">
+            <div className="w-24 h-24 bg-amber-100 dark:bg-amber-950/50 text-amber-500 rounded-[28px] flex items-center justify-center text-5xl mx-auto border-[4px] border-amber-200 dark:border-amber-800 shadow-sm animate-float-duo">
+              <i className="fa-solid fa-store"></i>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-display font-black text-slate-800 dark:text-white">
+              La Botiga
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg font-bold max-w-lg mx-auto leading-relaxed">
+              Utilitza les teves gemes per obtenir avantatges en el teu aprenentatge.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {shopItems.map(item => (
+              <div key={item.id} className="bg-white dark:bg-slate-800/80 border-[3px] border-slate-200 dark:border-slate-700 rounded-[24px] p-5 flex flex-col justify-between space-y-5 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-sm">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className={`w-14 h-14 rounded-[20px] ${item.color} flex items-center justify-center text-2xl font-black shadow-sm border-2 border-black/10`}>
+                      <i className={`fa-solid ${item.icon}`}></i>
+                    </div>
+                    {item.ownedText && (
+                      <span className="text-xs font-black bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600">
+                        {item.ownedText}
+                      </span>
+                    )}
+                    {item.id === 'doubleXp' && inventory.doubleXp && (
+                      <span className="text-xs font-black bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-3 py-1.5 rounded-xl animate-pulse">
+                        ¡Actiu!
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display font-black text-slate-800 dark:text-white text-xl">{item.title}</h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-bold leading-relaxed">{item.desc}</p>
+                </div>
+
+                <button
+                  disabled={item.disabled}
+                  onClick={() => { playSound('pop'); item.onBuy(); }}
+                  className={`w-full font-display font-black text-base py-4 rounded-[20px] transition-transform duo-pressable border-b-[6px] border-x-2 border-t-2 flex items-center justify-center gap-2 ${
+                    item.disabled 
+                      ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-600 shadow-none' 
+                      : `${item.btnColor} border-black/10`
+                  }`}
+                >
+                  {item.disabled ? (
+                    <span>{item.disabledText}</span>
+                  ) : (
+                    <>
+                      <span>{item.price}</span>
+                      <i className="fa-solid fa-gem text-amber-200 text-lg"></i>
+                    </>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    const GameHeader = ({ setCurrentView, currentProgress = 50 }) => (
+      <div className="flex items-center gap-4 mb-8">
+        <button 
+          onClick={() => setCurrentView('path')} 
+          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-2xl font-black transition-transform hover:scale-110 active:scale-95"
+        >
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+        <div className="flex-1 bg-slate-200 dark:bg-slate-700 h-4 rounded-full overflow-hidden border-2 border-slate-300 dark:border-slate-600">
+          <div 
+            className="bg-duoGreen h-full transition-all duration-500 rounded-full"
+            style={{ width: `${currentProgress}%` }}
+          ></div>
+        </div>
+      </div>
+    );
+
+    // --- VISTA GLOSSARI (MENU UN COP ACABADA LA TEORIA) ---
+    const GlossaryView = ({ onFinish }) => {
+      const [selectedIdx, setSelectedIdx] = useState(0);
+      const [mat, setMat] = useState(generateMatrix(THEORY_STEPS[0].type));
+
+      const handleSelect = (idx) => {
+        playSound('pop');
+        setSelectedIdx(idx);
+        setMat(generateMatrix(THEORY_STEPS[idx].type));
+      };
+
+      return (
+        <div className="max-w-4xl mx-auto space-y-6 pt-4">
+           <div className="flex items-center justify-between mb-4">
+             <h2 className="text-3xl font-display font-black text-slate-800 dark:text-white">
+               Glossari de Matrius
+             </h2>
+           </div>
+           
+           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
+             {THEORY_STEPS.map((ts, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSelect(idx)}
+                  className={`p-3 rounded-[16px] font-display font-black text-sm sm:text-base border-2 border-b-4 transition-all active:translate-y-1 ${
+                    selectedIdx === idx 
+                      ? 'bg-duoGreen text-white border-duoGreenDark shadow-sm' 
+                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {ts.title}
+                </button>
+             ))}
+           </div>
+
+           <div className="bg-white dark:bg-slate-800 border-[3px] border-slate-200 dark:border-slate-700 border-b-[6px] rounded-[32px] p-8 text-center space-y-6 shadow-sm transition-colors min-h-[350px] flex flex-col justify-center relative">
+             <h3 className="text-2xl font-display font-black text-slate-800 dark:text-white">
+               {THEORY_STEPS[selectedIdx].title}
+             </h3>
+             <div className="bg-slate-50 dark:bg-slate-900 rounded-[24px] p-6 border-2 border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center">
+               <MatrixViewer matData={mat} />
+             </div>
+             <p className="text-lg font-bold text-slate-600 dark:text-slate-300">
+               {THEORY_STEPS[selectedIdx].text}
+             </p>
+             <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
+               <button 
+                 onClick={() => { playSound('pop'); setMat(generateMatrix(THEORY_STEPS[selectedIdx].type)); }}
+                 className="bg-duoBlue hover:bg-duoBlueDark text-white font-display font-black py-4 px-8 rounded-[24px] shadow-btn-blue active:translate-y-1 transition-transform border-x-2 border-t-2 border-b-[6px] border-black/10 flex items-center justify-center gap-2"
+               >
+                 <i className="fa-solid fa-rotate"></i> Regenerar Exemple
+               </button>
+             </div>
+           </div>
+
+           <div className="pt-6">
+             <button
+               onClick={() => { playSound('pop'); onFinish(); }}
+               className="w-full bg-duoYellow hover:bg-duoYellowDark text-slate-900 font-display font-black text-xl py-4 rounded-[24px] shadow-btn-yellow border-x-2 border-t-2 border-b-[6px] border-black/10 duo-pressable uppercase tracking-wider"
+             >
+               Completar i Sortir
+             </button>
+           </div>
+        </div>
+      );
+    };
+
+    // --- NODE 1: EXPLICACIÓ DE LA TEORIA ---
+    function GameTheory({ setCurrentView, onSuccess, onFinish, isCompleted }) {
+      const [step, setStep] = useState(0);
+      const [currentMat, setCurrentMat] = useState(null);
+      const [showGlossary, setShowGlossary] = useState(isCompleted);
+
+      useEffect(() => {
+        if (!showGlossary) {
+          setCurrentMat(generateMatrix(THEORY_STEPS[step].type));
+        }
+      }, [step, showGlossary]);
+
+      if (showGlossary) {
+        return (
+          <GlossaryView 
+            onFinish={() => {
+              if (!isCompleted) {
+                onSuccess("TEORIA COMPLETADA!", "Has repassat tots els conceptes clau.", "El glossari sempre estarà disponible.", 40, (xp) => {
+                  onFinish(3, xp, 'Teoria de Matrius');
+                });
+              } else {
+                setCurrentView('path');
+              }
+            }} 
+          />
+        );
+      }
+
+      const progress = ((step) / THEORY_STEPS.length) * 100;
+
+      const handleNext = () => {
+        playSound('pop');
+        if (step + 1 < THEORY_STEPS.length) {
+          setStep(s => s + 1);
+        } else {
+          setShowGlossary(true);
+        }
+      };
+
+      if (!currentMat) return null;
+
+      return (
+        <div className="max-w-2xl mx-auto space-y-6 pt-4">
+          <GameHeader setCurrentView={setCurrentView} currentProgress={progress || 5} />
+
+          <div className="bg-white dark:bg-slate-800 border-[3px] border-slate-200 dark:border-slate-700 border-b-[6px] rounded-[32px] p-8 text-center space-y-6 shadow-sm transition-colors min-h-[400px] flex flex-col justify-center">
+            <h2 className="text-3xl sm:text-4xl font-display font-black text-slate-800 dark:text-white leading-tight">
+              {THEORY_STEPS[step].title}
+            </h2>
+            
+            <div className="bg-slate-50 dark:bg-slate-900 rounded-[24px] p-6 border-2 border-slate-200 dark:border-slate-700">
+              <MatrixViewer matData={currentMat} />
+            </div>
+
+            <p className="text-lg sm:text-xl font-bold text-slate-600 dark:text-slate-300">
+              {THEORY_STEPS[step].text}
+            </p>
+          </div>
+
+          {/* SLIDER DE BOTONS I REGENERACIÓ */}
+          <div className="pt-6 flex flex-col sm:flex-row gap-4">
+            <div className="flex gap-4 w-full sm:w-auto">
+              <button
+                disabled={step === 0}
+                onClick={() => { playSound('pop'); setStep(s => s - 1); }}
+                className="w-16 sm:w-20 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-x-2 border-t-2 border-b-[6px] border-slate-300 dark:border-slate-600 font-display font-black text-xl py-4 rounded-[24px] active:translate-y-1 transition-transform disabled:opacity-50"
+              >
+                <i className="fa-solid fa-chevron-left"></i>
+              </button>
+              
+              <button
+                onClick={() => { playSound('pop'); setCurrentMat(generateMatrix(THEORY_STEPS[step].type)); }}
+                className="flex-1 sm:w-auto px-6 bg-duoBlue text-white border-x-2 border-t-2 border-b-[6px] border-black/10 shadow-btn-blue font-display font-black text-lg py-4 rounded-[24px] duo-pressable flex items-center justify-center gap-2"
+              >
+                <i className="fa-solid fa-rotate"></i> <span className="hidden sm:inline">Regenerar</span>
+              </button>
+            </div>
+
+            <button
+              onClick={handleNext}
+              className="flex-1 bg-duoGreen text-white border-x-2 border-t-2 border-b-[6px] border-black/10 shadow-btn-green font-display font-black text-xl py-4 rounded-[24px] duo-pressable flex items-center justify-center gap-2"
+            >
+              {step + 1 === THEORY_STEPS.length ? "Finalitzar" : (
+                <><span>Continuar</span> <i className="fa-solid fa-chevron-right"></i></>
+              )}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // --- GENERADOR DE PREGUNTES PRÀCTIQUES (Random, 5 tipus: Test + Inputs Escalus) ---
+    const generatePracticeQuestions = (count) => {
+      const q = [];
+      for(let i=0; i<count; i++) {
+        const r = Math.random();
+        
+        if (r < 0.20) {
+          // Tipus 1 (Input Numèric): Buscar element per coordenada a_ij
+          const mat = generateMatrix('random');
+          const targetI = randInt(1, mat.rows);
+          const targetJ = randInt(1, mat.cols);
+          const ans = mat.mat[targetI-1][targetJ-1];
+          q.push({
+            type: 'input_number',
+            question: <span>Quin és l'element <span className="italic text-duoGreen font-black">a<sub>{targetI}{targetJ}</sub></span> d'aquesta matriu?</span>,
+            matData: mat,
+            correctAnswer: ans.toString(),
+            exp: `L'element a_${targetI}${targetJ} es troba a la fila ${targetI} i la columna ${targetJ}, que és ${ans}.`
+          });
+
+        } else if (r < 0.40) {
+          // Tipus 2 (Input Numèric): Element desconegut a Matriu Simètrica o Diagonal
+          const isSym = Math.random() > 0.5;
+          const mat = generateMatrix(isSym ? 'symmetric' : 'diagonal');
+          
+          let targetI, targetJ;
+          if (isSym) {
+             targetI = randInt(1, mat.rows);
+             targetJ = randInt(1, mat.cols);
+             while (targetI === targetJ) {
+                targetJ = randInt(1, mat.cols);
+             }
+          } else {
+             targetI = randInt(1, mat.rows);
+             targetJ = randInt(1, mat.cols);
+             while (targetI === targetJ) { // Demanarà 0 sempre per a la diagonal fora de l'eix
+                targetJ = randInt(1, mat.cols);
+             }
+          }
+          const realAns = mat.mat[targetI-1][targetJ-1];
+          // Ocultem el valor a la vista
+          const hiddenMat = JSON.parse(JSON.stringify(mat));
+          hiddenMat.mat[targetI-1][targetJ-1] = "x";
+          
+          q.push({
+            type: 'input_number',
+            question: <span>Què val <span className="italic text-duoBlue font-black">x</span> sabent que és una matriu {isSym ? "simètrica" : "diagonal"}?</span>,
+            matData: hiddenMat,
+            correctAnswer: realAns.toString(),
+            exp: isSym ? `En una matriu simètrica, a_${targetI}${targetJ} = a_${targetJ}${targetI}, que val ${realAns}.` : `En una matriu diagonal, qualsevol element fora de la diagonal (on i≠j) ha de ser ${realAns}.`
+          });
+
+        } else if (r < 0.60) {
+          // Tipus 3 (Classic Test): Dimensió
+          const mat = generateMatrix('random');
+          const correctOpt = `${mat.rows}x${mat.cols}`;
+          let opts = [correctOpt];
+          while(opts.length < 4) {
+            let str = `${randInt(1, 4)}x${randInt(1, 4)}`;
+            if (!opts.includes(str)) opts.push(str);
+          }
+          q.push({
+            type: 'classic',
+            question: <span>Quina és la dimensió d'aquesta matriu?</span>,
+            matData: mat,
+            options: shuffleArray(opts.map(text => ({ text, correct: text === correctOpt }))),
+            exp: `Aquesta matriu té exactament ${mat.rows} fila/es i ${mat.cols} columna/es.`
+          });
+          
+        } else if (r < 0.80) {
+          // Tipus 4 (Classic Test): Matrius iguals amb incògnites
+          let coeffX = randInt(2, 4);
+          let ansX = randInt(1, 5);
+          let addY = randInt(1, 5);
+          let ansY = randInt(1, 5);
+          let static1 = randInt(-5, 9);
+          let static2 = randInt(-5, 9);
+          
+          let matA = { rows: 2, cols: 2, mat: [[`${coeffX}x`, static1], [static2, `y + ${addY}`]] };
+          let matB = { rows: 2, cols: 2, mat: [[coeffX * ansX, static1], [static2, ansY + addY]] };
+          
+          let correctOpt = `x = ${ansX}, y = ${ansY}`;
+          let opts = [correctOpt];
+          while(opts.length < 4) {
+             let str = `x = ${randInt(1, 6)}, y = ${randInt(1, 6)}`;
+             if (!opts.includes(str)) opts.push(str);
+          }
+          q.push({
+            type: 'classic',
+            question: <span>Troba el valor de <span className="italic text-duoGreen">x</span> i <span className="italic text-duoBlue">y</span> perquè les matrius siguin iguals.</span>,
+            matData: matA,
+            matData2: matB,
+            options: shuffleArray(opts.map(text => ({ text, correct: text === correctOpt }))),
+            exp: `Igualant posicions: ${coeffX}x = ${coeffX * ansX} (x=${ansX}) i y+${addY} = ${ansY+addY} (y=${ansY}).`
+          });
+          
+        } else {
+          // Tipus 5 (Classic Test): Generació per fórmula a_ij
+          const formulas = [
+            { element: <span>i + j</span>, fn: (i,j)=>i+j, exp: "i + j" },
+            { element: <span>i - j</span>, fn: (i,j)=>i-j, exp: "i - j" },
+            { element: <span>i &times; j</span>, fn: (i,j)=>i*j, exp: "i * j" },
+            { element: <span>(-1)<sup>i+j</sup></span>, fn: (i,j)=>Math.pow(-1, i+j), exp: "(-1)^(i+j)" }
+          ];
+          const f = formulas[randInt(0, formulas.length-1)];
+          
+          const genMatByFn = (fn) => {
+             return { rows: 2, cols: 2, mat: [
+                [fn(1,1), fn(1,2)],
+                [fn(2,1), fn(2,2)]
+             ]};
+          };
+          
+          const correctMat = genMatByFn(f.fn);
+          let opts = [ { isMatrix: true, matData: correctMat, correct: true } ];
+          
+          let wrongFns = [
+             (i,j) => f.fn(i,j) + 1,
+             (i,j) => f.fn(i,j) * -1,
+             (i,j) => f.fn(j,i) - 1, 
+             (i,j) => f.fn(i,j) + i
+          ];
+          wrongFns = shuffleArray(wrongFns);
+          for(let k=0; k<3; k++) {
+             opts.push({ isMatrix: true, matData: genMatByFn(wrongFns[k]), correct: false });
+          }
+          
+          q.push({
+            type: 'classic',
+            question: <span>Identifica la matriu 2x2 on <span className="italic text-duoGreen">a<sub>ij</sub></span> = {f.element}</span>,
+            matData: null,
+            options: shuffleArray(opts),
+            exp: `Cal substituir (i, j) des de la posició (1,1) fins a la (2,2) utilitzant la fórmula a_ij = ${f.exp}.`
+          });
+        }
+      }
+      return q;
+    };
+
+    // --- NODE 2 I 3: PRÀCTICA ---
+    function GamePractice({ setCurrentView, onSuccess, onError, onFinish, inventory, setInventory, isExtra = false }) {
+      const [questions, setQuestions] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [disabledOptions, setDisabledOptions] = useState([]);
+      const [accumulatedXp, setAccumulatedXp] = useState(0);
+      
+      // Estat per als inputs de text escrits (tipus 'input_number')
+      const [textInput, setTextInput] = useState("");
+
+      useEffect(() => {
+        const qList = generatePracticeQuestions(isExtra ? 8 : 5);
+        setQuestions(qList);
+        setDisabledOptions([]);
+        setAccumulatedXp(0);
+        setTextInput("");
+      }, [isExtra]);
+
+      if (questions.length === 0) return null;
+
+      const q = questions[currentIndex];
+      const progress = ((currentIndex) / questions.length) * 100;
+
+      const nextQuestion = () => {
+        setDisabledOptions([]);
+        setTextInput("");
+        if (currentIndex + 1 < questions.length) {
+          setCurrentIndex(c => c + 1);
+        } else {
+          onFinish(3, accumulatedXp, isExtra ? 'Reptes Finals' : 'Pràctica d\'Exercicis');
+        }
+      };
+
+      const handleClassicAnswer = (option) => {
+        if (option.correct) {
+          onSuccess("CÀLCUL PERFECTE!", "Ho has resolt correctament.", q.exp, 20, (xpGained) => {
+            setAccumulatedXp(prev => prev + xpGained);
+            nextQuestion();
+          });
+        } else {
+          onError("INCORRECTE", "Has comès un error d'identificació o càlcul.", q.exp);
+        }
+      };
+
+      const handleInputSubmit = () => {
+        if (!textInput.trim()) return;
+        
+        if (textInput.trim() === q.correctAnswer) {
+          onSuccess("EXACTE!", "El valor introduït és correcte.", q.exp, 25, (xpGained) => {
+            setAccumulatedXp(prev => prev + xpGained);
+            nextQuestion();
+          });
+        } else {
+          onError("INCORRECTE", `El valor no és ${textInput}. Revisa la posició o la propietat de la matriu.`, q.exp);
+        }
+      };
+
+      return (
+        <div className="max-w-3xl mx-auto space-y-6 pt-4">
+          <GameHeader setCurrentView={setCurrentView} currentProgress={progress || 5} />
+
+          {isExtra && (
+            <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-duoOrange text-white text-xs font-black uppercase px-4 py-1.5 rounded-full shadow-md w-max mx-auto border-2 border-white/20 mb-2">
+               <i className="fa-solid fa-crown text-amber-100"></i>
+               Reptes Finals
+            </div>
+          )}
+
+          <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-800 dark:text-white leading-tight text-center px-4">
+            {q.question}
+          </h2>
+
+          {/* RENDERING DE LA MATRIU O DE LES MATRIUS IGUALADES */}
+          {(q.matData || q.matData2) && (
+            <div className="bg-slate-50 dark:bg-slate-900 rounded-[24px] p-6 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 sm:gap-6 flex-wrap">
+              {q.matData && <MatrixViewer matData={q.matData} />}
+              {q.matData2 && <span className="text-3xl font-black text-slate-400 dark:text-slate-500">=</span>}
+              {q.matData2 && <MatrixViewer matData={q.matData2} />}
+            </div>
+          )}
+
+          <div className="space-y-4 pt-4">
+            
+            {/* LÒGICA PER AL TIPUS CLASSIC MULTIPLE CHOICE */}
+            {q.type === 'classic' && (
+              <>
+                {inventory && inventory.fiftyFifty > 0 && disabledOptions.length === 0 && (
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => {
+                        playSound('pop');
+                        const incorrectIndexes = q.options
+                          .map((opt, i) => opt.correct ? null : i)
+                          .filter(val => val !== null);
+                        const shuffled = shuffleArray(incorrectIndexes);
+                        const toDisable = shuffled.slice(0, 2);
+                        setDisabledOptions(toDisable);
+                        setInventory(prev => ({ ...prev, fiftyFifty: prev.fiftyFifty - 1 }));
+                      }}
+                      className="bg-amber-400 text-amber-900 font-display font-black text-sm px-4 py-2 rounded-xl border-b-4 border-amber-500 flex items-center gap-2 active:translate-y-1 active:border-b-0 transition-transform shadow-sm hover:bg-amber-300"
+                    >
+                      <i className="fa-solid fa-wand-magic-sparkles"></i>
+                      Usar 50/50 ({inventory.fiftyFifty})
+                    </button>
+                  </div>
+                )}
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {q.options.map((opt, i) => {
+                    const isDisabled = disabledOptions.includes(i);
+                    if (isDisabled) {
+                      return (
+                        <div key={i} className="p-5 rounded-[20px] font-display font-bold text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-800 border-[3px] border-slate-200 dark:border-slate-700 line-through flex items-center justify-between">
+                          <span>{opt.isMatrix ? "Matriu Descartada" : opt.text}</span>
+                          <span className="text-xs bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-3 py-1 rounded-full font-black border border-slate-300 dark:border-slate-600">Descartat</span>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => handleClassicAnswer(opt)}
+                        className={`p-5 rounded-[20px] font-display font-black text-center text-lg bg-white dark:bg-slate-800 border-2 border-b-[6px] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 duo-pressable active:bg-slate-100 transition-all ${opt.isMatrix ? 'flex items-center justify-center min-h-[140px]' : ''}`}
+                      >
+                        {opt.isMatrix ? (
+                           <div className="scale-75 origin-center pointer-events-none">
+                             <MatrixViewer matData={opt.matData} />
+                           </div>
+                        ) : opt.text}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {/* LÒGICA PER AL NOU TIPUS INPUT NUMÈRIC */}
+            {q.type === 'input_number' && (
+              <div className="flex flex-col items-center justify-center space-y-6 px-4">
+                <input
+                  type="number"
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  placeholder="Escriu el número aquí..."
+                  className="w-full max-w-sm text-center bg-white dark:bg-slate-800 border-[3px] border-slate-300 dark:border-slate-700 rounded-[20px] py-4 px-6 font-display font-black text-2xl text-slate-800 dark:text-white focus:outline-none focus:border-duoBlue dark:focus:border-duoBlue shadow-sm transition-colors"
+                  onKeyDown={(e) => {
+                    if(e.key === 'Enter') handleInputSubmit();
+                  }}
+                />
+                
+                <button
+                  onClick={handleInputSubmit}
+                  disabled={!textInput.trim()}
+                  className="w-full max-w-sm bg-duoBlue text-white border-x-2 border-t-2 border-b-[6px] border-black/10 shadow-btn-blue font-display font-black text-xl py-4 rounded-[24px] duo-pressable disabled:opacity-50 disabled:active:translate-y-0"
+                >
+                  Comprovar
+                </button>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- COMPONENT PRINCIPAL PLATAFORMA ---
+    function App() {
+      const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('hl_dark_mode') === 'true');
+
+      useEffect(() => {
+        if (isDarkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+        localStorage.setItem('hl_dark_mode', isDarkMode);
+      }, [isDarkMode]);
+
+      const toggleDarkMode = () => { playSound('pop'); setIsDarkMode(prev => !prev); };
+
+      const [hearts, setHearts] = useState(() => parseInt(localStorage.getItem('hl_hearts') || 5, 10));
+      const [xp, setXp] = useState(() => parseInt(localStorage.getItem('hl_xp') || 0, 10));
+      const [gems, setGems] = useState(() => parseInt(localStorage.getItem('hl_gems') || 20, 10));
+      const [streak, setStreak] = useState(() => parseInt(localStorage.getItem('hl_streak') || 1, 10));
+
+      useEffect(() => {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const lastStudyDate = localStorage.getItem('hl_last_study_date');
+
+        if (!lastStudyDate) localStorage.setItem('hl_last_study_date', todayStr);
+        else if (lastStudyDate !== todayStr) {
+          const diffDays = Math.round((new Date(todayStr) - new Date(lastStudyDate)) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            setStreak(prev => { const updated = prev + 1; localStorage.setItem('hl_streak', updated); return updated; });
+            localStorage.setItem('hl_last_study_date', todayStr);
+          } else if (diffDays > 1) {
+            setStreak(1); localStorage.setItem('hl_streak', 1); localStorage.setItem('hl_last_study_date', todayStr);
+          }
+        }
+      }, []);
+
+      const updateLastStudyActivity = () => { localStorage.setItem('hl_last_study_date', new Date().toISOString().split('T')[0]); };
+
+      const [inventory, setInventory] = useState(() => {
+        const saved = localStorage.getItem('hl_inventory');
+        return saved ? JSON.parse(saved) : { fiftyFifty: 0, doubleXp: false, shield: 0 };
+      });
+
+      const [nodeProgress, setNodeProgress] = useState(() => {
+        const saved = localStorage.getItem('hl_nodeProgress');
+        return saved ? JSON.parse(saved) : { 'c1_theory': 0, 'c1_practice': 0, 'c1_extraKahoot': 0 };
+      });
+
+      const [currentView, setCurrentView] = useState('path');
+      const [screenEffect, setScreenEffect] = useState('');
+      const [showCprModal, setShowCprModal] = useState(false);
+      const [cprClicks, setCprClicks] = useState(0);
+      const [extraLifeToast, setExtraLifeToast] = useState(false);
+      const [lastResultData, setLastResultData] = useState(null);
+      const [flyingRewards, setFlyingRewards] = useState([]);
+
+      const spawnRewardAnimation = (iconClass, colorClass) => {
+        const id = Date.now() + Math.random();
+        setFlyingRewards(prev => [...prev, { id, iconClass, colorClass }]);
+        setTimeout(() => setFlyingRewards(prev => prev.filter(r => r.id !== id)), 1200);
+      };
+
+      useEffect(() => {
+        localStorage.setItem('hl_hearts', hearts);
+        localStorage.setItem('hl_xp', xp);
+        localStorage.setItem('hl_gems', gems);
+        localStorage.setItem('hl_inventory', JSON.stringify(inventory));
+        localStorage.setItem('hl_nodeProgress', JSON.stringify(nodeProgress));
+      }, [hearts, xp, gems, inventory, nodeProgress]);
+
+      const [sheet, setSheet] = useState({ isOpen: false, type: 'success', title: '', message: '', explanation: '', xpEarned: 0, onContinue: null });
+
+      const triggerError = (title, message, exp) => {
+        playSound('error');
+        let wasShielded = false;
+        if (inventory.shield > 0) {
+          wasShielded = true; setInventory(prev => ({ ...prev, shield: prev.shield - 1 }));
+        } else {
+          setHearts(h => {
+            const next = Math.max(0, h - 1);
+            if (next === 0) setTimeout(() => { setCprClicks(0); setShowCprModal(true); }, 600);
+            return next;
+          });
+        }
+
+        setScreenEffect('screen-shake flash-red');
+        setTimeout(() => setScreenEffect(''), 500);
+
+        setSheet({
+          isOpen: true,
+          type: 'error',
+          title: wasShielded ? "ESCUT ACTIVAT!" : (title || "ERROR DE CÀLCUL!"),
+          message: wasShielded ? "L'escut protector t'ha salvat d'una pèrdua de vida." : message,
+          explanation: exp,
+          xpEarned: 0,
+          onContinue: () => setSheet(s => ({ ...s, isOpen: false }))
+        });
+      };
+
+      const triggerSuccess = (title, message, exp, points = 20, callback = null) => {
+        playSound('success'); updateLastStudyActivity();
+        let earnedXp = points;
+        if (inventory.doubleXp) { earnedXp = points * 2; setInventory(prev => ({ ...prev, doubleXp: false })); }
+
+        setXp(x => x + earnedXp); setGems(g => g + 5); playSound('gemGain');
+        spawnRewardAnimation('fa-bolt', 'text-duoBlue'); spawnRewardAnimation('fa-gem', 'text-amber-400');
+        setScreenEffect('flash-green'); setTimeout(() => setScreenEffect(''), 500);
+
+        if (hearts < 5 && Math.random() < 0.25) {
+          setHearts(h => Math.min(5, h + 1)); playSound('lifeGain');
+          setExtraLifeToast(true); setTimeout(() => setExtraLifeToast(false), 2500);
+        }
+
+        setSheet({
+          isOpen: true,
+          type: 'success',
+          title: title, message: message, explanation: (inventory.doubleXp ? "⚡ 2x XP Aplicat! " : "") + exp,
+          xpEarned: earnedXp,
+          onContinue: () => { setSheet(s => ({ ...s, isOpen: false })); if (callback) callback(earnedXp); }
+        });
+      };
+
+      const handleCprClick = () => {
+        if (cprClicks + 1 >= 10) {
+          playSound('heal'); playSound('heartbeat'); triggerConfetti();
+          setCprClicks(10); setTimeout(() => { setHearts(5); setShowCprModal(false); setCurrentView('path'); }, 1200);
+        } else { playSound('cpr'); setCprClicks(c => c + 1); }
+      };
+
+      const handleGameFinish = (nodeKey, stars, xpEarned, moduleName) => {
+        updateLastStudyActivity();
+        setNodeProgress(prev => ({ ...prev, [nodeKey]: Math.max(prev[nodeKey] || 0, stars) }));
+        setGems(g => g + 10);
+        setLastResultData({ stars, xpEarned, moduleName, chapterId: 1 });
+        setCurrentView('results');
+      };
+
+      return (
+        <div className={`min-h-screen text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-all duration-300 ${screenEffect}`}>
+          
+          {currentView === 'path' && (
+            <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b-[3px] border-slate-200 dark:border-slate-800 shadow-sm px-4 py-3 transition-colors">
+              <div className="max-w-4xl mx-auto flex items-center justify-between">
+                
+                <div onClick={() => { playSound('pop'); setCurrentView('path'); }} className="flex items-center gap-3 cursor-pointer group">
+                  <div className="w-12 h-12 rounded-[18px] bg-duoGreen flex items-center justify-center text-white text-2xl font-black shadow-btn-green group-hover:scale-105 transition-transform border-2 border-black/10">
+                    <i className="fa-solid fa-square-root-variable"></i>
+                  </div>
+                  <div className="hidden sm:block">
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-2xl font-display font-black tracking-tight text-slate-800 dark:text-white leading-none">
+                        <span className="text-duoGreen">Matrix</span>
+                      </h1>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 sm:gap-5 font-display font-black text-base">
+                  <button onClick={() => { playSound('pop'); setCurrentView('shop'); }} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors text-2xl sm:hidden ml-2"><i className="fa-solid fa-store"></i></button>
+                  <button onClick={() => { playSound('pop'); setCurrentView('shop'); }} className="hidden sm:flex items-center gap-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors uppercase text-xs tracking-wider"><i className="fa-solid fa-store text-xl"></i><span>Botiga</span></button>
+                  
+                  <button onClick={() => { playSound('pop'); setCurrentView('profile'); }} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors text-2xl sm:hidden ml-2"><i className="fa-solid fa-user"></i></button>
+                  <button onClick={() => { playSound('pop'); setCurrentView('profile'); }} className="hidden sm:flex items-center gap-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors uppercase text-xs tracking-wider ml-4"><i className="fa-solid fa-user text-xl"></i><span>Perfil</span></button>
+
+                  <button onClick={toggleDarkMode} className="text-amber-500 dark:text-yellow-400 hover:opacity-80 transition-opacity text-xl ml-1"><i className={`fa-solid ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i></button>
+
+                  <div className="flex items-center gap-2 text-duoOrange"><i className="fa-solid fa-fire text-xl sm:text-2xl"></i><span>{streak}</span></div>
+                  <div className="flex items-center gap-2 text-duoBlue"><i className="fa-solid fa-gem text-xl sm:text-2xl"></i><span>{gems}</span></div>
+                  
+                  <div className="flex items-center gap-2 text-duoRed relative">
+                    <i className={`fa-solid fa-heart text-xl sm:text-2xl ${hearts === 0 ? 'text-slate-300 dark:text-slate-600' : ''}`}></i><span>{hearts}</span>
+                    <AnimatePresence>
+                      {extraLifeToast && (<motion.div initial={{ opacity: 0, y: 10, scale: 0.8 }} animate={{ opacity: 1, y: -25, scale: 1 }} exit={{ opacity: 0, y: -35 }} className="absolute whitespace-nowrap bg-duoRed text-white text-xs px-2 py-0.5 rounded-full shadow-md font-black">+1 ❤️</motion.div>)}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
+            </header>
+          )}
+
+          <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">
+            <AnimatePresence>
+              {flyingRewards.map(reward => (
+                <motion.div key={reward.id} initial={{ opacity: 0, scale: 0.5, x: '50vw', y: '60vh' }} animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1.8, 1.2, 0.6], x: ['50vw', `${45 + Math.random() * 10}vw`, '75vw'], y: ['60vh', '30vh', '3vh'] }} transition={{ duration: 1.1, ease: 'easeOut' }} className={`absolute text-4xl drop-shadow-lg ${reward.colorClass}`}>
+                  <i className={`fa-solid ${reward.iconClass}`}></i>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
+          <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 my-2 overflow-hidden">
+            <AnimatePresence mode="wait">
+              {currentView === 'path' && (<motion.div key="path" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.25 }}><PathMap nodeProgress={nodeProgress} setCurrentView={setCurrentView} /></motion.div>)}
+              {currentView === 'shop' && (<motion.div key="shop" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }}><ShopView gems={gems} setGems={setGems} hearts={hearts} setHearts={setHearts} inventory={inventory} setInventory={setInventory} setCurrentView={setCurrentView} /></motion.div>)}
+              {currentView === 'profile' && (<motion.div key="profile" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }}><ProfileView xp={xp} gems={gems} streak={streak} hearts={hearts} nodeProgress={nodeProgress} setCurrentView={setCurrentView} isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode}/></motion.div>)}
+              {currentView === 'results' && lastResultData && (<motion.div key="results" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3 }}><ResultsView resultData={lastResultData} setCurrentView={setCurrentView} xp={xp} gems={gems} /></motion.div>)}
+              
+              {currentView === 'theory' && (<motion.div key="theory" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.25 }}><GameTheory setCurrentView={setCurrentView} onSuccess={triggerSuccess} onFinish={(s, xp, name) => handleGameFinish(`c1_theory`, s, xp, name)} isCompleted={nodeProgress['c1_theory'] > 0} /></motion.div>)}
+              {currentView === 'practice' && (<motion.div key="practice" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.25 }}><GamePractice setCurrentView={setCurrentView} onSuccess={triggerSuccess} onError={triggerError} onFinish={(s, xp, name) => handleGameFinish(`c1_practice`, s, xp, name)} inventory={inventory} setInventory={setInventory} isExtra={false} /></motion.div>)}
+              {currentView === 'extraKahoot' && (<motion.div key="extraKahoot" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.25 }}><GamePractice setCurrentView={setCurrentView} onSuccess={triggerSuccess} onError={triggerError} onFinish={(s, xp, name) => handleGameFinish(`c1_extraKahoot`, s, xp, name)} inventory={inventory} setInventory={setInventory} isExtra={true} /></motion.div>)}
+            </AnimatePresence>
+          </main>
+
+          <AnimatePresence>
+            {showCprModal && (
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="fixed inset-0 z-50 bg-slate-900/90 flex flex-col items-center justify-center p-6 text-white">
+                <div className="text-center space-y-6 max-w-sm">
+                  <div className="w-32 h-32 mx-auto relative group">
+                    <div className="absolute inset-0 bg-duoRed rounded-full opacity-20 animate-ping"></div>
+                    <button onClick={handleCprClick} className="relative z-10 w-full h-full bg-duoRed rounded-full shadow-btn-red flex items-center justify-center text-6xl active:translate-y-2 active:shadow-none transition-all hover:scale-105">❤️</button>
+                  </div>
+                  <div><h2 className="text-3xl font-display font-black mb-2">Reanimació!</h2><p className="text-slate-300 font-bold">Fes clic ràpid per recuperar la teva vida</p></div>
+                  <div className="w-full bg-slate-800 h-6 rounded-full overflow-hidden border-2 border-slate-700 relative">
+                    <div className="bg-gradient-to-r from-duoRed to-duoYellow h-full transition-all duration-300 rounded-full" style={{ width: `${(cprClicks / 10) * 100}%` }}></div>
+                    <div className="absolute inset-0 flex items-center justify-center text-xs font-black text-white mix-blend-overlay">{cprClicks} / 10</div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {sheet.isOpen && (
+              <>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-slate-900/20 z-40" onClick={() => sheet.onContinue && sheet.onContinue()} />
+                <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 25, stiffness: 200 }} className={`fixed bottom-0 left-0 right-0 z-50 p-6 sm:p-8 rounded-t-[32px] border-t-2 ${sheet.type === 'success' ? 'bg-duoBgSuccess dark:bg-emerald-950 border-duoGreen' : 'bg-duoBgError dark:bg-rose-950 border-duoRed'}`}>
+                  <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                    <div className="flex items-start gap-4">
+                      <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-3xl shrink-0 bg-white dark:bg-slate-800 shadow-sm border-2 ${sheet.type === 'success' ? 'text-duoGreen border-duoBgSuccess dark:border-emerald-900' : 'text-duoRed border-duoBgError dark:border-rose-900'}`}>
+                        <i className={`fa-solid ${sheet.type === 'success' ? 'fa-check' : 'fa-xmark'}`}></i>
+                      </div>
+                      <div className="space-y-1 pt-1">
+                        <h3 className={`font-display font-black text-2xl ${sheet.type === 'success' ? 'text-duoTextSuccess dark:text-emerald-300' : 'text-duoTextError dark:text-rose-300'}`}>{sheet.title}</h3>
+                        <p className={`text-base sm:text-lg font-bold ${sheet.type === 'success' ? 'text-duoTextSuccess dark:text-emerald-200' : 'text-duoTextError dark:text-rose-200'} opacity-90`}>{sheet.message}</p>
+                        <p className={`text-sm font-bold ${sheet.type === 'success' ? 'text-duoTextSuccess dark:text-emerald-300' : 'text-duoTextError dark:text-rose-300'} opacity-75 mt-1`}>{sheet.explanation}</p>
+                      </div>
+                    </div>
+                    <button onClick={sheet.onContinue} className={`w-full sm:w-auto min-w-[200px] font-display font-black text-xl py-4 px-8 rounded-[24px] shadow-sm active:translate-y-1 transition-transform border-x-2 border-t-2 border-b-[6px] border-black/10 ${sheet.type === 'success' ? 'bg-duoGreen text-white shadow-btn-green hover:bg-duoGreenDark' : 'bg-duoRed text-white shadow-btn-red hover:bg-duoRedDark'}`}>Continuar</button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
